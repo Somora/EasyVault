@@ -9,7 +9,9 @@ ignore:
   - .gitignore
   - .pkgmeta
   - CHANGELOG.md
-  - LICENSE
   - README.md
   - tests
   - docs
+
+tools-used:
+  - libdatabroker-1-1

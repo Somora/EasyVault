@@ -1,6 +1,12 @@
 # EasyVault Changelog
 All notable changes to this project will be documented in this file.
 
+## Version 1.27
+
+- Target Retail 12.1.7 (interface 120107); validated with mock regression tests, not in-game.
+- Include the existing repository license and exclude development tests from the runtime package.
+- Document upstream embedding terms and include LibDBIcon license and LDB tools-used relationship.
+
 ## Version 1.26 (2026-10-23):
 - Route Weekly Rewards toggling through Blizzard's panel manager and let it handle ESC closing.
 - Block addon-driven Weekly Rewards toggling and dragging during combat.
