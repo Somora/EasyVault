@@ -106,6 +106,66 @@ local iconUpdates = 0
 button.icon.SetTexture = function(_, value) assert(value == 43); iconUpdates = iconUpdates + 1 end
 launcher.icon = 43
 assert(iconUpdates == 1, "upstream LDB icon callback missing")
+-- Exercise the real minimap data broker tooltip callback. Showing it must not
+-- load/open the Blizzard UI or invoke a reward generation/claim function.
+local function tooltipText()
+    local tooltip = { lines = {} }
+    function tooltip:AddLine(line) self.lines[#self.lines + 1] = line end
+    launcher.OnTooltipShow(tooltip)
+    return table.concat(tooltip.lines, "\n")
+end
+local function contains(text, snippet) return text:find(snippet, 1, true) ~= nil end
+local tooltip = tooltipText()
+assert(contains(tooltip, "Great Vault data unavailable.") and contains(tooltip, "Left-click"))
+local opaque = setmetatable({}, {__index = function() error("secret indexed") end})
+issecretvalue = function(value) return rawequal(value, opaque) end
+Enum = { WeeklyRewardChestThresholdType = {Raid=1, Activities=2, World=3, RankedPvP=4, Concession=5} }
+local available, current, retired = false, true, false
+local records = {
+    {type=1, index=2, progress=3, threshold=4},
+    {type=1, index=1, progress=3, threshold=2},
+    {type=2, index=1, progress=0, threshold=1},
+    {type=3, index=1, progress=opaque, threshold=2},
+    {type=5, index=1, progress=1, threshold=1}, -- concession is not a category
+}
+C_WeeklyRewards = {
+    GetActivities = function() return records end,
+    HasAvailableRewards = function() return available end,
+    AreRewardsForCurrentRewardPeriod = function() return current end,
+    IsWeeklyChestRetired = function() return retired end,
+    ClaimReward = function() error("claim requested") end,
+    OnUIInteract = function() error("UI interaction requested") end,
+}
+tooltip = tooltipText()
+assert(contains(tooltip, "No unclaimed reward reported."))
+assert(contains(tooltip, "Raids\n  Slot 1: 3/2 (unlocked)\n  Slot 2: 3/4"))
+assert(contains(tooltip, "Dungeons\n  Slot 1: 0/1"))
+assert(contains(tooltip, "World\n  Slot 1: progress unavailable"))
+assert(not contains(tooltip, "reward ready") and not contains(tooltip, "PvP"))
+available, current = true, false
+records[2].claimID = 33
+records[4].claimID = 44
+tooltip = tooltipText()
+assert(contains(tooltip, "Reward available!") and contains(tooltip, "earlier period"))
+assert(contains(tooltip, "Slot 1: 3/2 (unlocked) - reward ready"))
+assert(contains(tooltip, "Slot 1: progress unavailable - reward ready"))
+assert(not contains(tooltip, "Slot 2: 3/4 - reward ready"))
+records = {{type=4,index=1,progress=4,threshold=3},{type=4,index=1,progress=0,threshold=3},opaque}
+tooltip = tooltipText()
+assert(contains(tooltip, "PvP\n  Slot 1: progress unavailable"))
+assert(contains(tooltip, "Some activity data is unavailable.") and contains(tooltip, "Reward category details unavailable"))
+records = {}
+assert(contains(tooltipText(), "Activity progress not reported yet"))
+records = opaque
+assert(contains(tooltipText(), "Activity progress unavailable"))
+available = opaque
+assert(contains(tooltipText(), "Reward availability unknown"))
+C_WeeklyRewards.GetActivities = function() error("temporarily restricted") end
+assert(contains(tooltipText(), "Activity progress unavailable"))
+retired = true
+assert(contains(tooltipText(), "Great Vault is retired"))
+assert(loads == 0 and panelShows == 0, "tooltip caused panel load/show")
+
 local click = function(mouseButton) button:RunScript("OnClick", mouseButton or "LeftButton") end
 click("RightButton")
 assert(loads == 0)
@@ -141,4 +201,4 @@ assert(WeeklyRewardsFrame.point[4] == 30 and WeeklyRewardsFrame.point[5] == 40, 
 assert(#WeeklyRewardsFrame.hooks.OnShow == 1, "duplicate hooks")
 for _, path in ipairs(libraryFiles) do assert(loadfile(path))() end
 assert(ldb == LibStub("LibDataBroker-1.1") and icons == LibStub("LibDBIcon-1.0"), "shared libraries replaced on reload")
-print("PASS: libraries, callbacks, load failures, combat guards, preserved scripts, position persistence, repeated loads")
+print("PASS: libraries, callbacks, tooltip progress/readiness/restrictions, load failures, combat guards, preserved scripts, position persistence, repeated loads")

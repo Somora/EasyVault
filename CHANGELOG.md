@@ -1,6 +1,12 @@
 # EasyVault Changelog
 All notable changes to this project will be documented in this file.
 
+## Version 1.28
+
+- Show reported Great Vault slot progress, independently confirmed reward availability and reward-period information in the minimap tooltip.
+- Never infer claimability from progress alone; handle missing, restricted or malformed activity data without loading or changing the Blizzard UI.
+- Add mock tooltip regression cases.
+
 ## Version 1.27
 
 - Target Retail 12.1.7 (interface 120107); validated with mock regression tests, not in-game.

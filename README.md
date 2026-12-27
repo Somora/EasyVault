@@ -5,7 +5,7 @@ EasyVault is a lightweight World of Warcraft addon that adds a convenient minima
 ## Features
 * **Minimap Button:** A draggable and clickable round launcher button managed through a LibDBIcon-style minimap integration.
 * **Toggle Weekly Rewards:** Clicking the button toggles the Weekly Rewards frame, allowing you to open or close it without using the default game menu.
-* **Tooltip Information:** Hovering over the button displays a tooltip with a brief description and instructions.
+* **Tooltip Information:** Hover over the minimap button to see Blizzard-reported progress for each Great Vault slot in the available categories (Raids, Dungeons, World or PvP). Unlocked slots and identifiable ready rewards are distinguished. The tooltip also tells you when a reward is unclaimed, including an earlier reward period. Unavailable data is shown as unknown, never as zero; the tooltip cannot generate, select or claim a reward.
 * **Persistent Positioning:** The minimap button and Weekly Rewards window remember their position between sessions.
 * **Easy Access:** Provides quick and easy access to the Weekly Rewards, enhancing your in-game efficiency.
 
@@ -21,6 +21,9 @@ EasyVault is a lightweight World of Warcraft addon that adds a convenient minima
   Opening or closing through the addon is unavailable during combat.
 * **Moving the Button:** Click and drag the button to reposition it around the edge of your minimap to suit your preference.
 * **Moving the Weekly Rewards Window:** Open the Weekly Rewards UI and drag it with the left mouse button. The addon will remember its last position.
+
+## Compatibility and API
+Targets Retail 12.1.7 (interface `120107`). The summary uses the client’s read-only `C_WeeklyRewards.GetActivities`, `HasAvailableRewards` and `AreRewardsForCurrentRewardPeriod` APIs, and category enum (`WeeklyRewardChestThresholdType`). The underlying data may not be available until the client has received it. API reference: [WeeklyRewardsDocumentation](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/WeeklyRewardsDocumentation.lua). Run `lua tests/smoke.lua` for mocked launcher/tooltip checks. Actual in-game layout and server data timing still need validation.
 
 ## Support
 If you encounter any issues or have suggestions for improvements, please feel free to reach out or submit an issue on the addon's repository page.
